@@ -166,7 +166,7 @@ legend{font-size:14px;color:var(--muted);padding:0;margin-bottom:8px}
 'use strict';
 
 var KEY = 'waterline.v1';
-var VERSION = '1.29';
+var VERSION = '1.30';
 var DAY_STARTS_AT = 4;
 var STALE_DAYS = 28;
 var LT_DAYS = 14;
@@ -697,7 +697,7 @@ function candidates(filtered){
   return ids;
 }
 function openPicker(mode){
-  pick = {mode: mode, sel: {}, tag: '', shown: mode === 'tomorrow' ? Infinity : 5, limit: pickLimit(mode), lt: false};
+  pick = {mode: mode, sel: {}, tag: '', limit: pickLimit(mode), lt: false};
   if (mode === 'tomorrow') plannedTomorrow().forEach(function(id){ pick.sel[id] = true; if (S.today.indexOf(id) < 0 && secOf(id) === 'longterm') pick.lt = true; });
   ltReset = false;
   renderPicker();
@@ -719,7 +719,6 @@ function renderPicker(){
     h += '<p class="muted">Nothing of that kind is waiting.</p>';
   } else {
     var onToday = function(id){ return S.today.indexOf(id) >= 0; };
-    var more = false;
     var candHTML = function(id, movable){
       var t = S.tasks[id], on = !!pick.sel[id];
       return '<div class="cand row' + (on ? ' sel' : '') + (movable ? '' : ' fixed stop') + '" data-id="' + id + '">' +
@@ -740,11 +739,9 @@ function renderPicker(){
       } else {
         h += '<h3 class="sechead' + (sc[0] === 'timely' ? ' stop' : '') + '" style="margin:0" data-sec="' + sc[0] + '">' + sc[1] + '</h3>';
       }
-      list.slice(0, pick.shown).forEach(function(id){ h += candHTML(id, true); });
-      if (list.length > pick.shown) more = true;
+      list.forEach(function(id){ h += candHTML(id, true); });
     });
     h += '</div>';
-    if (more) h += '<button class="link" data-act="pmore">Show a few more</button>';
   }
   var n = selCount();
   var label = pick.mode === 'tomorrow' ? 'Set tomorrow' : 'Bring these up';
@@ -861,8 +858,7 @@ document.addEventListener('click', function(e){
   else if (act === 'under') { S.underOn = !!el.dataset.on; save(); render(); }
   else if (act === 'export') { exportData(); }
   else if (act === 'import') { document.getElementById('importer').click(); }
-  else if (act === 'ptag') { pick.tag = el.dataset.tag; pick.shown = pick.mode === 'tomorrow' ? Infinity : 5; renderPicker(); }
-  else if (act === 'pmore') { pick.shown += 5; renderPicker(); }
+  else if (act === 'ptag') { pick.tag = el.dataset.tag; renderPicker(); }
   else if (act === 'psel') {
     if (pick.sel[id]) delete pick.sel[id];
     else if (selCount() < pick.limit) pick.sel[id] = true;
